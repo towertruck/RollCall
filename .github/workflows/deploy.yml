@@ -1,9 +1,10 @@
-name: Deploy stable to Cloudflare
+name: Deploy to Cloudflare
 
 on:
   push:
     branches:
       - main
+      - development
 
 jobs:
   deploy:
