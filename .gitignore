@@ -1,0 +1,39 @@
+# ---- Dependencies ----
+node_modules/
+
+# ---- Cloudflare Wrangler ----
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# ---- Secrets / Environment (NEVER commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+
+# ---- Build output ----
+dist/
+build/
+out/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- IDE ----
+.vscode/
+.idea/
+
+# ---- EXCEL / DATA (NEVER commit — contains employee PII) ----
+*.xlsx
+*.xlsm
+*.xls
+*.csv
