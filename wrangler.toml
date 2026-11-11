@@ -1,12 +1,16 @@
-name = "rollcall"
+name = "rollcall-v2"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
+account_id = "df64ee16d245af16bc4ea03458683c76"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "rollcall-db"
-database_id = "3f691936-1c4f-4b2b-8db5-bcb2a66ae462"
+database_name = "rollcall-v2-db"
+database_id = "59db8b75-d97c-408b-9dea-7ac9a2070538"
 
 [vars]
 TZ_OFFSET_HOURS = "3"     # Kuwait = UTC+3
 SESSION_HOURS = "8"       # a QR stays alive this many hours
+
+[triggers]
+crons = ["0 17 * * 4"]
