@@ -1,0 +1,50 @@
+import { CSS, LANGBAR, T, NATS, UTIL } from './ui.js';
+
+export function scanPage() {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RollCall</title><style>${CSS}</style></head><body>
+<div class="top"><b>👷 RollCall</b>${LANGBAR}</div>
+<div class="wrap">
+<div class="chips"><div class="chip"><small id="lS"></small><b id="vS">-</b></div><div class="chip"><small id="lD"></small><b id="vD">-</b></div></div>
+<div id="view"></div></div>
+<script>${UTIL}
+var TT=${JSON.stringify(T)};
+var NN=${JSON.stringify(NATS)};
+var tok=new URLSearchParams(location.search).get('t')||'';
+var info=null,state='form',res=null,team='FOREMAN',phone='';
+function t(){return TT[lang]}
+function render(){
+setDir();
+$('lS').textContent=t().site;$('lD').textContent=t().date;
+$('vS').textContent=info&&info.site?info.site:'-';
+$('vD').textContent=info&&info.date?fd(info.date):'-';
+var h='';
+if(state==='invalid'){h='<div class="card bad"><div class="ico">⛔</div><h2>'+t().invalid+'</h2></div>'}
+else if(state==='closed'){h='<div class="card"><div class="ico">⏰</div><h2>'+t().closed+'</h2></div>'}
+else if(state==='ok'){h='<div class="card ok"><div class="ico">✅</div><h2>'+t().ok+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+esc(res.time)+'</div></div>'}
+else if(state==='already'){h='<div class="card blue"><div class="ico">☑️</div><h2>'+t().already+'</h2><div class="nm">'+esc(res.name)+'</div></div>'}
+else if(state==='unknown'){
+h='<div class="card"><div class="ico">🆕</div><h2>'+t().neww+'</h2><div class="nm">'+esc(phone)+'</div>';
+h+='<label>👤 '+t().nm+'</label><input id="wn">';
+h+='<label>🌍 '+t().nat+'</label><select id="nt"><option value="">-</option>';
+for(var i=0;i<NN.length;i++){h+='<option value="'+NN[i][0]+'">'+NN[i][1]+'</option>'}
+h+='</select><label>👥 '+t().team+'</label><div class="teams">';
+h+='<button data-t="SANJEEV" class="'+(team==='SANJEEV'?'on':'')+'">'+t().t1+'</button>';
+h+='<button data-t="FOREMAN" class="'+(team==='FOREMAN'?'on':'')+'">'+t().t2+'</button></div>';
+h+='<button class="btn g" id="sv">✅ '+t().save+'</button></div>';
+}else{
+h='<div class="card"><div class="ico">📱</div><h2>'+t().title+'</h2><input class="big" id="ph" type="tel" inputmode="numeric" value="'+esc(phone)+'">';
+if(state==='bad'){h+='<div class="sub">⚠️ '+t().bad+'</div>'}
+if(state==='net'){h+='<div class="sub">📡 '+t().net+'</div>'}
+h+='<button class="btn" id="go">✅ '+t().btn+'</button></div>';
+}
+$('view').innerHTML=h;
+if($('go')){$('go').onclick=send;$('ph').focus()}
+if($('sv')){$('sv').onclick=reg;each('.teams button',function(x){var n=$('wn').value,v=$('nt').value;team=x.dataset.t;render();$('wn').value=n;$('nt').value=v})}
+}
+function handle(r){res=r;phone=r.phone||phone;state=r.status;render()}
+function send(){phone=$('ph').value;post('/api/scan',{t:tok,phone:phone}).then(handle).catch(function(){state='net';render()})}
+function reg(){var n=$('wn').value.trim();if(n.length<2){return}post('/api/register',{t:tok,phone:phone,name:n,team:team,nationality:$('nt').value}).then(handle).catch(function(){state='net';render()})}
+bindLangs(render);render();
+get('/api/info?t='+encodeURIComponent(tok)).then(function(r){info=r;if(r.status==='invalid'||r.status==='closed'){state=r.status}render()}).catch(render);
+</script></body></html>`;
+}
