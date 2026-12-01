@@ -10,7 +10,7 @@ database_id = "59db8b75-d97c-408b-9dea-7ac9a2070538"
 
 [vars]
 TZ_OFFSET_HOURS = "3"     # Kuwait = UTC+3
-SESSION_HOURS = "8"       # a QR stays alive this many hours
+SESSION_HOURS   = "8"     # QR alive this many hours
 
 [triggers]
-crons = ["0 17 * * 4"]
+crons = ["0 7 * * *"]     # 07:00 UTC = 10:00 Kuwait → daily absent sweep
