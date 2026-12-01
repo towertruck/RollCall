@@ -1,248 +1,231 @@
 import { QR_JS } from './qrbundle.js';
 
-const BASE_CSS = `
+const CSS = `
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans Devanagari",Arial,sans-serif;background:#eef2f8;color:#14213d}
-.top{background:#14213d;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
-.top b{font-size:18px;letter-spacing:.5px}
-.langs{display:flex;gap:6px}
-.langs button{border:0;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:700;background:#2f4a73;color:#fff}
-.langs button.on{background:#fca311;color:#14213d}
-.wrap{max-width:520px;margin:0 auto;padding:14px}
-.chips{display:flex;gap:8px;margin:6px 0 14px}
-.chip{flex:1;background:#fff;border-radius:12px;padding:10px 12px;text-align:center;box-shadow:0 1px 3px #0001}
-.chip small{display:block;color:#6b7a90;font-size:12px}
-.chip b{font-size:20px}
-.card{background:#fff;border-radius:18px;padding:20px 16px;box-shadow:0 2px 8px #0002;text-align:center}
-.card h2{margin:6px 0 14px;font-size:22px}
-input.big{width:100%;font-size:34px;text-align:center;padding:14px 8px;border:3px solid #2f6690;border-radius:14px;letter-spacing:3px;direction:ltr}
-input.txt{width:100%;font-size:20px;padding:12px;border:2px solid #c3cddd;border-radius:12px;margin:6px 0}
-button.go{width:100%;margin-top:14px;font-size:28px;font-weight:800;padding:18px;border:0;border-radius:16px;background:#1e8e5a;color:#fff}
-button.go:active{transform:scale(.98)}
-button.go[disabled]{opacity:.5}
-.ico{font-size:84px;line-height:1}
-.ok{background:#e6f6ee}.warn{background:#fff4e0}.bad{background:#fde8e8}.gray{background:#eceff4}.blue{background:#e5f0fb}
-.nm{font-size:26px;font-weight:800;margin:8px 0}
-.sub{color:#51607a;font-size:16px}
-.teams{display:flex;gap:8px;margin:8px 0}
-.teams button{flex:1;padding:14px;border-radius:12px;border:3px solid #c3cddd;background:#fff;font-size:17px;font-weight:700}
-.teams button.on{border-color:#1d4e89;background:#dce8f5}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans Devanagari","Noto Nastaliq Urdu",Arial,sans-serif;background:#eef0f4;color:#16181d}
+.top{background:linear-gradient(180deg,#e8202f,#a80f1c);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px #0003;position:sticky;top:0;z-index:5}
+.top b{font-size:19px;letter-spacing:.4px}
+.langs{display:flex;gap:5px}
+.langs button{border:0;border-radius:9px;padding:7px 9px;font-size:13px;font-weight:800;background:#ffffff33;color:#fff}
+.langs button.on{background:#fff;color:#a80f1c}
+.wrap{max-width:600px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 2px 10px #00000014;margin-bottom:14px}
+.card h2{margin:4px 0 12px;font-size:21px}
+.btn{width:100%;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(180deg,#f0323f,#b3121f);box-shadow:0 4px 0 #7d0b15,0 6px 14px #b3121f44;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7d0b15}
+.btn.g{background:linear-gradient(180deg,#25c268,#12833f);box-shadow:0 4px 0 #0b5c2c}
+.btn.s{background:linear-gradient(180deg,#8b95a6,#5b6474);box-shadow:0 4px 0 #3f4653}
+.btn.o{background:linear-gradient(180deg,#ffa726,#e07a1f);box-shadow:0 4px 0 #a85a00}
+.btn.sm{padding:10px;font-size:15px;border-radius:11px;width:auto;display:inline-flex;margin:3px}
+.sitebtn{font-size:25px;padding:28px 16px;margin-bottom:12px}
+input,select,textarea{width:100%;font-size:18px;padding:13px;border:2px solid #ccd3de;border-radius:12px;font-family:inherit;background:#fff}
+input.big{font-size:32px;text-align:center;letter-spacing:3px;direction:ltr;border:3px solid #b3121f}
+label{display:block;font-size:13px;font-weight:700;color:#5b6474;margin:10px 0 4px}
+.ico{font-size:76px;line-height:1;text-align:center}
+.nm{font-size:25px;font-weight:800;text-align:center;margin:8px 0}
+.sub{color:#5b6474;font-size:15px;text-align:center}
+.teams{display:flex;gap:10px;margin-top:6px}
+.teams button{flex:1;padding:18px 8px;border-radius:14px;border:3px solid #ccd3de;background:#fff;font-size:17px;font-weight:800}
+.teams button.on{border-color:#b3121f;background:#ffe9eb;color:#a80f1c}
+.ok{background:#e7f8ee}.warn{background:#fff5e3}.bad{background:#fdeaea}.blue{background:#eaf1fb}
 .hide{display:none}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{flex:1;background:#fff;border-radius:13px;padding:10px;text-align:center;box-shadow:0 1px 4px #0001}
+.chip small{display:block;color:#5b6474;font-size:12px}
+.chip b{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid #e6eaf1;text-align:start}
+th{background:#16181d;color:#fff;position:sticky;top:0}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
+.pill.g{background:#d8f5e4;color:#12833f}.pill.r{background:#fde0e0;color:#b3121f}.pill.o{background:#ffe8cc;color:#a85a00}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:0;border-radius:11px;padding:11px 14px;font-size:15px;font-weight:800;background:#dde3ec;color:#16181d}
+.tabs button.on{background:linear-gradient(180deg,#f0323f,#b3121f);color:#fff}
+#qr{display:block;margin:8px auto;width:min(84vw,420px);height:auto;image-rendering:pixelated;background:#fff;border-radius:10px}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+#modal .box{background:#fff;border-radius:18px;padding:18px;text-align:center;max-width:94vw}
+#modal canvas{width:min(80vw,400px);height:auto;image-rendering:pixelated}
+code{background:#eef0f4;padding:3px 7px;border-radius:6px;word-break:break-all;font-size:13px}
+.muted{color:#5b6474;font-size:13px}
 `;
 
-/* ------------------------------------------------------------------ labourer scan page */
+const T = {
+  en: { site: 'SITE', date: 'DATE', title: 'Type your phone number', ph: 'Phone number', btn: 'SUBMIT', ok: 'Attendance marked', already: 'Already marked today', closed: 'Attendance closed', invalid: 'Wrong or old QR', bad: 'Check the number', net: 'No internet. Try again.', neww: 'NEW WORKER', nm: 'Your name', nat: 'Nationality', team: 'Team', t1: 'Sanjeev', t2: 'Foreman', save: 'SUBMIT', pend: 'Waiting for office approval', login: 'Login', phone: 'Your phone number', pick: 'SELECT YOUR SITE', qr: 'Show QR', present: 'Present', ot: 'Mark OT', hours: 'OT hours', sent: 'Sent for approval', valid: 'Valid until', closedat: 'Closed', back: 'Back', none: 'Nobody yet', markot: 'Tap a worker to add OT' },
+  ar: { site: 'الموقع', date: 'التاريخ', title: 'اكتب رقم هاتفك', ph: 'رقم الهاتف', btn: 'إرسال', ok: 'تم تسجيل الحضور', already: 'مسجل مسبقاً اليوم', closed: 'التسجيل مغلق', invalid: 'رمز QR خاطئ أو قديم', bad: 'تحقق من الرقم', net: 'لا يوجد إنترنت', neww: 'عامل جديد', nm: 'اسمك', nat: 'الجنسية', team: 'الفريق', t1: 'سانجيف', t2: 'فورمان', save: 'إرسال', pend: 'بانتظار موافقة المكتب', login: 'دخول', phone: 'رقم هاتفك', pick: 'اختر موقعك', qr: 'عرض QR', present: 'الحاضرون', ot: 'تسجيل إضافي', hours: 'ساعات إضافية', sent: 'أُرسل للموافقة', valid: 'صالح حتى', closedat: 'مغلق', back: 'رجوع', none: 'لا يوجد أحد', markot: 'اضغط على العامل لإضافة إضافي' },
+  hi: { site: 'साइट', date: 'तारीख', title: 'अपना फ़ोन नंबर लिखें', ph: 'फ़ोन नंबर', btn: 'जमा करें', ok: 'हाज़िरी लग गई', already: 'आज पहले से लगी है', closed: 'हाज़िरी बंद है', invalid: 'गलत या पुराना QR', bad: 'नंबर जाँचें', net: 'इंटरनेट नहीं है', neww: 'नया कर्मचारी', nm: 'आपका नाम', nat: 'राष्ट्रीयता', team: 'टीम', t1: 'संजीव', t2: 'फ़ोरमैन', save: 'जमा करें', pend: 'ऑफ़िस की मंज़ूरी बाकी', login: 'लॉगिन', phone: 'आपका फ़ोन नंबर', pick: 'अपनी साइट चुनें', qr: 'QR दिखाएँ', present: 'उपस्थित', ot: 'ओटी दर्ज करें', hours: 'ओटी घंटे', sent: 'मंज़ूरी के लिए भेजा', valid: 'मान्य तक', closedat: 'बंद', back: 'वापस', none: 'अभी कोई नहीं', markot: 'ओटी जोड़ने के लिए नाम दबाएँ' },
+  ur: { site: 'سائٹ', date: 'تاریخ', title: 'اپنا فون نمبر لکھیں', ph: 'فون نمبر', btn: 'جمع کرائیں', ok: 'حاضری لگ گئی', already: 'آج پہلے سے لگی ہے', closed: 'حاضری بند ہے', invalid: 'غلط یا پرانا QR', bad: 'نمبر چیک کریں', net: 'انٹرنیٹ نہیں', neww: 'نیا ورکر', nm: 'آپ کا نام', nat: 'قومیت', team: 'ٹیم', t1: 'سنجیو', t2: 'فورمین', save: 'جمع کرائیں', pend: 'دفتر کی منظوری باقی', login: 'لاگ ان', phone: 'آپ کا فون نمبر', pick: 'اپنی سائٹ منتخب کریں', qr: 'QR دکھائیں', present: 'حاضر', ot: 'او ٹی درج کریں', hours: 'او ٹی گھنٹے', sent: 'منظوری کے لیے بھیجا', valid: 'درست تک', closedat: 'بند', back: 'واپس', none: 'ابھی کوئی نہیں', markot: 'او ٹی کے لیے نام دبائیں' }
+};
+
+const NATS = [['India', '🇮🇳 India'], ['Pakistan', '🇵🇰 Pakistan'], ['Bangladesh', '🇧🇩 Bangladesh'], ['Nepal', '🇳🇵 Nepal'], ['Sri Lanka', '🇱🇰 Sri Lanka'], ['Egypt', '🇪🇬 Egypt'], ['Saudi', '🇸🇦 Saudi'], ['Kuwait', '🇰🇼 Kuwait'], ['Philippines', '🇵🇭 Philippines'], ['Other', '🌍 Other']];
+
+const LANGBAR = `<div class="langs"><button data-l="en">EN</button><button data-l="ar">ع</button><button data-l="hi">हि</button><button data-l="ur">اردو</button></div>`;
+
+const UTIL = `
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fd(d){return d?d.split('-').reverse().join('/'):''}
+var lang=localStorage.getItem('rc_lang')||(/^ar/.test(navigator.language)?'ar':/^hi/.test(navigator.language)?'hi':/^ur/.test(navigator.language)?'ur':'en');
+function setDir(){document.documentElement.lang=lang;document.documentElement.dir=(lang==='ar'||lang==='ur')?'rtl':'ltr';
+ var b=document.querySelectorAll('.langs button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.l===lang?'on':'';}
+function bindLangs(cb){var b=document.querySelectorAll('.langs button');for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){lang=x.dataset.l;localStorage.setItem('rc_lang',lang);setDir();cb()}})(b[i]);}
+function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function get(u){return fetch(u).then(function(r){return r.json()})}
+`;
+
 export function scanPage() {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RollCall</title><style>${BASE_CSS}</style></head><body>
-<div class="top"><b>RollCall</b><div class="langs"><button data-l="en">EN</button><button data-l="ar">عربي</button><button data-l="hi">हिन्दी</button></div></div>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RollCall</title><style>${CSS}</style></head><body>
+<div class="top"><b>👷 RollCall</b>${LANGBAR}</div>
 <div class="wrap">
- <div class="chips"><div class="chip"><small id="lSite"></small><b id="vSite">…</b></div><div class="chip"><small id="lDate"></small><b id="vDate">…</b></div></div>
- <div id="view"></div>
-</div>
-<script>
-var T={
-en:{site:"SITE",date:"DATE",title:"Type your phone number",btn:"SUBMIT",ok:"Attendance marked",already:"Already marked today",unknown:"Number not found",unknown2:"Give this phone to your supervisor",closed:"Attendance is closed for today",invalid:"Wrong or old QR code",bad:"Check the number and try again",net:"No internet. Try again.",sup:"SUPERVISOR ONLY – new worker",nm:"Worker name",team:"Team",t1:"Sanjeev",t2:"Foreman",save:"SAVE",pend:"Will be confirmed by office",ph:"Phone number"},
-ar:{site:"الموقع",date:"التاريخ",title:"اكتب رقم هاتفك",btn:"إرسال",ok:"تم تسجيل حضورك",already:"تم تسجيلك مسبقاً اليوم",unknown:"الرقم غير موجود",unknown2:"اعطِ هذا الهاتف للمشرف",closed:"تم إغلاق التسجيل لهذا اليوم",invalid:"رمز QR خاطئ أو قديم",bad:"تحقق من الرقم وحاول مرة أخرى",net:"لا يوجد إنترنت. حاول مرة أخرى.",sup:"للمشرف فقط – عامل جديد",nm:"اسم العامل",team:"الفريق",t1:"سانجيف",t2:"فورمان",save:"حفظ",pend:"سيتم تأكيده من المكتب",ph:"رقم الهاتف"},
-hi:{site:"साइट",date:"तारीख",title:"अपना फ़ोन नंबर लिखें",btn:"जमा करें",ok:"आपकी हाज़िरी लग गई",already:"आज की हाज़िरी पहले से लगी है",unknown:"नंबर नहीं मिला",unknown2:"यह फ़ोन अपने सुपरवाइज़र को दें",closed:"आज की हाज़िरी बंद हो गई है",invalid:"गलत या पुराना QR कोड",bad:"नंबर जाँचें और फिर कोशिश करें",net:"इंटरनेट नहीं है। फिर कोशिश करें।",sup:"सिर्फ़ सुपरवाइज़र – नया कर्मचारी",nm:"कर्मचारी का नाम",team:"टीम",t1:"संजीव",t2:"फ़ोरमैन",save:"सेव करें",pend:"ऑफ़िस पुष्टि करेगा",ph:"फ़ोन नंबर"}};
-var lang=localStorage.getItem('rc_lang')||(/^ar/.test(navigator.language)?'ar':/^hi/.test(navigator.language)?'hi':'en');
-var tok=new URLSearchParams(location.search).get('t')||'';
-var info=null,state='form',res=null,team='FOREMAN',phone='';
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmtDate(d){return d?d.split('-').reverse().join('/'):''}
-function render(){
-  var t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-  document.querySelectorAll('.langs button').forEach(function(b){b.className=b.dataset.l===lang?'on':''});
-  $('lSite').textContent=t.site;$('lDate').textContent=t.date;
-  $('vSite').textContent=info&&info.site?info.site:'…';$('vDate').textContent=info&&info.date?fmtDate(info.date):'…';
-  var h='';
-  if(state==='invalid')h=box('bad','⛔',t.invalid);
-  else if(state==='closed')h=box('gray','⏰',t.closed);
-  else if(state==='ok')h='<div class="card ok"><div class="ico">✅</div><h2>'+t.ok+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+esc(res.time)+'</div>'+(res.pending?'<div class="sub">'+t.pend+'</div>':'')+'</div>';
-  else if(state==='already')h='<div class="card blue"><div class="ico">☑️</div><h2>'+t.already+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+esc(res.time)+'</div></div>';
-  else if(state==='unknown'){
-    h='<div class="card warn"><div class="ico">📵</div><h2>'+t.unknown+'</h2><div class="sub">'+t.unknown2+'</div><div class="nm" dir="ltr">'+esc(phone)+'</div></div>'+
-    '<div class="card" style="margin-top:12px;text-align:start"><div class="sub"><b>'+t.sup+'</b></div><input class="txt" id="wn" placeholder="'+t.nm+'" maxlength="60">'+
-    '<div class="sub">'+t.team+'</div><div class="teams"><button id="b1" class="'+(team==='SANJEEV'?'on':'')+'" onclick="setTeam(\\'SANJEEV\\')">'+t.t1+'</button><button id="b2" class="'+(team==='FOREMAN'?'on':'')+'" onclick="setTeam(\\'FOREMAN\\')">'+t.t2+'</button></div>'+
-    '<button class="go" style="font-size:22px" onclick="reg()">'+t.save+'</button></div>';
-  } else {
-    h='<div class="card"><div class="ico">📱</div><h2>'+t.title+'</h2><input class="big" id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="'+t.ph+'" value="'+esc(phone)+'">'+(state==='bad'?'<div class="sub" style="color:#c00;margin-top:8px">'+t.bad+'</div>':'')+(state==='net'?'<div class="sub" style="color:#c00;margin-top:8px">'+t.net+'</div>':'')+'<button class="go" id="go" onclick="send()">'+t.btn+'</button></div>';
-  }
-  $('view').innerHTML=h;
-  var p=$('ph');if(p)p.addEventListener('keydown',function(e){if(e.key==='Enter')send()});
+<div class="chips"><div class="chip"><small id="lS"></small><b id="vS">…</b></div><div class="chip"><small id="lD"></small><b id="vD">…</b></div></div>
+<div id="view"></div></div>
+<script>${UTIL}
+var TT=${JSON.stringify(T)},NATS=${JSON.stringify(NATS)};
+var tok=new URLSearchParams(location.search).get('t')||'',info=null,state='form',res=null,team='FOREMAN',phone='',nat='';
+function render(){var t=TT[lang];setDir();$('lS').textContent='📍 '+t.site;$('lD').textContent='📅 '+t.date;
+$('vS').textContent=info&&info.site?info.site:'…';$('vD').textContent=info&&info.date?fd(info.date):'…';
+var h='';
+if(state==='invalid')h='<div class="card bad"><div class="ico">⛔</div><h2 style="text-align:center">'+t.invalid+'</h2></div>';
+else if(state==='closed')h='<div class="card"><div class="ico">⏰</div><h2 style="text-align:center">'+t.closed+'</h2></div>';
+else if(state==='ok')h='<div class="card ok"><div class="ico">✅</div><h2 style="text-align:center">'+t.ok+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">🕐 '+esc(res.time)+'</div>'+(res.pending?'<div class="sub">⏳ '+t.pend+'</div>':'')+'</div>';
+else if(state==='already')h='<div class="card blue"><div class="ico">☑️</div><h2 style="text-align:center">'+t.already+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">🕐 '+esc(res.time)+'</div></div>';
+else if(state==='unknown'){
+ h='<div class="card"><div class="ico">🆕👤</div><h2 style="text-align:center">'+t.neww+'</h2><div class="nm" dir="ltr">'+esc(phone)+'</div>'+
+ '<label>👤 '+t.nm+'</label><input id="wn" maxlength="60">'+
+ '<label>🌍 '+t.nat+'</label><select id="nt"><option value="">—</option>'+NATS.map(function(n){return '<option value="'+n[0]+'">'+n[1]+'</option>'}).join('')+'</select>'+
+ '<label>👥 '+t.team+'</label><div class="teams"><button data-t="SANJEEV" class="'+(team==='SANJEEV'?'on':'')+'">🧱 '+t.t1+'</button><button data-t="FOREMAN" class="'+(team==='FOREMAN'?'on':'')+'">👷 '+t.t2+'</button></div>'+
+ '<button class="btn g" id="sv">✅ '+t.save+'</button></div>';
+}else{
+ h='<div class="card"><div class="ico">📱</div><h2 style="text-align:center">'+t.title+'</h2><input class="big" id="ph" type="tel" inputmode="numeric" placeholder="'+t.ph+'" value="'+esc(phone)+'">'+
+ (state==='bad'?'<div class="sub" style="color:#b3121f;margin-top:8px">⚠️ '+t.bad+'</div>':'')+(state==='net'?'<div class="sub" style="color:#b3121f;margin-top:8px">📡 '+t.net+'</div>':'')+
+ '<button class="btn" id="go">✅ '+t.btn+'</button></div>';
 }
-function box(c,i,txt){return '<div class="card '+c+'"><div class="ico">'+i+'</div><h2>'+txt+'</h2></div>'}
-function setTeam(x){team=x;var n=$('wn')?$('wn').value:'';render();if($('wn'))$('wn').value=n}
-function post(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
-function send(){var p=$('ph');phone=p?p.value:phone;var b=$('go');if(b)b.disabled=true;
-  post('/api/scan',{t:tok,phone:phone}).then(function(r){handle(r)}).catch(function(){state='net';render()})}
-function handle(r){res=r;phone=r.phone||phone;
-  if(r.status==='ok'){state='ok';if(navigator.vibrate)navigator.vibrate(250)}
-  else if(r.status==='already')state='already';
-  else if(r.status==='unknown')state='unknown';
-  else if(r.status==='closed')state='closed';
-  else if(r.status==='invalid')state='invalid';
-  else state='bad';
-  render()}
-function reg(){var n=($('wn').value||'').trim();if(n.length<2){$('wn').focus();return}
-  post('/api/register',{t:tok,phone:phone,name:n,team:team}).then(handle).catch(function(){state='net';render()})}
-document.querySelectorAll('.langs button').forEach(function(b){b.onclick=function(){var n=$('wn')?$('wn').value:'';lang=b.dataset.l;localStorage.setItem('rc_lang',lang);render();if($('wn'))$('wn').value=n}});
-fetch('/api/info?t='+encodeURIComponent(tok)).then(function(r){return r.json()}).then(function(r){info=r;if(r.status==='invalid')state='invalid';else if(r.status==='closed')state='closed';render()}).catch(function(){render()});
-render();
+$('view').innerHTML=h;
+if($('ph')){$('ph').focus();$('ph').onkeydown=function(e){if(e.key==='Enter')send()};$('go').onclick=send}
+if($('sv')){$('sv').onclick=reg;var tb=document.querySelectorAll('.teams button');for(var i=0;i<tb.length;i++)(function(x){x.onclick=function(){team=x.dataset.t;var n=$('wn').value,v=$('nt').value;render();$('wn').value=n;$('nt').value=v}})(tb[i]);}
+}
+function handle(r){res=r;phone=r.phone||phone;state=r.status==='ok'?'ok':r.status==='already'?'already':r.status==='unknown'?'unknown':r.status==='closed'?'closed':r.status==='invalid'?'invalid':'bad';if(state==='ok'&&navigator.vibrate)navigator.vibrate(250);render()}
+function send(){phone=$('ph').value;$('go').disabled=true;post('/api/scan',{t:tok,phone:phone}).then(handle).catch(function(){state='net';render()})}
+function reg(){var n=$('wn').value.trim();if(n.length<2){$('wn').focus();return}post('/api/register',{t:tok,phone:phone,name:n,team:team,nationality:$('nt').value}).then(handle).catch(function(){state='net';render()})}
+bindLangs(render);setDir();render();
+get('/api/info?t='+encodeURIComponent(tok)).then(function(r){info=r;if(r.status==='invalid')state='invalid';else if(r.status==='closed')state='closed';render()}).catch(render);
 </script></body></html>`;
 }
 
-/* ------------------------------------------------------------------ supervisor page (shows the QR) */
 export function supervisorPage() {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RollCall – QR</title><style>${BASE_CSS}
-#qr{display:block;margin:6px auto;width:min(86vw,440px);height:auto;image-rendering:pixelated;border-radius:8px;background:#fff}
-.big{font-size:26px;font-weight:800}
-table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;border-bottom:1px solid #e4e9f1}td:last-child{text-align:end;color:#6b7a90}
-</style></head><body>
-<div class="top"><b>RollCall</b><span id="clock" style="font-size:14px;opacity:.8"></span></div>
-<div class="wrap">
- <div class="chips"><div class="chip"><small>SITE</small><b id="vSite">…</b></div><div class="chip"><small>DATE</small><b id="vDate">…</b></div></div>
- <div class="card" id="qrCard"><canvas id="qr"></canvas><div class="sub" id="valid" style="margin-top:8px"></div></div>
- <div class="card" style="margin-top:12px;text-align:start"><div class="big" id="cnt">Present: 0</div><div style="max-height:46vh;overflow:auto;margin-top:6px"><table id="list"></table></div></div>
-</div>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RollCall</title><style>${CSS}</style></head><body>
+<div class="top"><b>👷‍♂️ RollCall</b>${LANGBAR}</div>
+<div class="wrap"><div id="view"></div></div>
+<div id="modal"><div class="box"><div id="mt" style="font-weight:800;font-size:19px;margin-bottom:8px"></div><input id="mh" type="number" step="0.5" min="0" max="12" class="big" placeholder="0"><button class="btn g" id="mok">✅ OK</button><button class="btn s" id="mno">✖</button></div></div>
 <script>${QR_JS}</script>
-<script>
-var tok=decodeURIComponent((location.pathname.split('/')[2]||''));
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function load(){fetch('/api/live?t='+encodeURIComponent(tok)).then(function(r){return r.json()}).then(function(r){
-  if(r.status==='invalid'){$('qrCard').innerHTML='<div class="ico">⛔</div><h2>Wrong or old link</h2>';return}
-  $('vSite').textContent=r.site;$('vDate').textContent=r.date.split('-').reverse().join('/');
-  if(!window.__drawn){try{RCQRdraw($('qr'),location.origin+'/scan?t='+tok,520);window.__drawn=1}catch(e){$('qrCard').innerHTML+='<div class="sub">'+esc(location.origin+'/scan?t='+tok)+'</div>'}}
-  $('valid').innerHTML=r.open?'✅ QR is valid until <b>'+esc(r.until)+'</b>':'⏰ QR closed (expired at '+esc(r.until)+')';
-  $('cnt').textContent='Present: '+r.list.length;
-  $('list').innerHTML=r.list.map(function(x,i){return '<tr><td>'+(r.list.length-i)+'</td><td>'+esc(x.name)+(x.pending?' <small>(new)</small>':'')+'</td><td>'+esc(x.time)+'</td></tr>'}).join('');
-}).catch(function(){})}
-load();setInterval(load,15000);
-setInterval(function(){$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})},1000);
+<script>${UTIL}
+var TT=${JSON.stringify(T)};
+var tok=decodeURIComponent(location.pathname.split('/')[2]||'');
+var me=null,site=null,rows=[],tab='qr',sess=null;
+function t(){return TT[lang]}
+function render(){setDir();var h='';
+if(tok){qrMode();return}
+if(!me){h='<div class="card"><div class="ico">👷‍♂️</div><h2 style="text-align:center">'+t().login+'</h2><label>📱 '+t().phone+'</label><input class="big" id="lp" type="tel" inputmode="numeric"><button class="btn" id="lb">🔑 '+t().login+'</button><div id="le" class="sub" style="color:#b3121f"></div></div>'}
+else if(!site){h='<div class="card"><div class="ico">🏗️📍</div><h2 style="text-align:center">'+t().pick+'</h2><div class="sub">👤 '+esc(me.name)+'</div></div>'+me.sites.map(function(s){return '<button class="btn sitebtn" data-site="'+esc(s)+'">🏗️ '+esc(s)+'</button>'}).join('')}
+else{
+ h='<div class="chips"><div class="chip"><small>📍 '+t().site+'</small><b>'+esc(site)+'</b></div><div class="chip"><small>👤</small><b style="font-size:14px">'+esc(me.name)+'</b></div></div>'+
+ '<div class="tabs"><button data-tab="qr" class="'+(tab==='qr'?'on':'')+'">🎫 '+t().qr+'</button><button data-tab="list" class="'+(tab==='list'?'on':'')+'">📋 '+t().present+' ('+rows.length+')</button><button data-tab="ot" class="'+(tab==='ot'?'on':'')+'">⏰💰 '+t().ot+'</button></div>';
+ if(tab==='qr')h+='<div class="card" id="qc"><div class="ico">🎫</div><canvas id="qr"></canvas><div class="sub" id="vs"></div></div>';
+ else if(tab==='list')h+='<div class="card"><table><tbody>'+(rows.length?rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+(r.confirmed?'':' ⏳')+'</td><td>'+esc(r.time)+'</td></tr>'}).join(''):'<tr><td class="sub">'+t().none+'</td></tr>')+'</tbody></table></div>';
+ else h+='<div class="card"><div class="sub">'+t().markot+'</div></div>'+rows.map(function(r){return '<button class="btn o" data-ot="'+esc(r.phone)+'" data-nm="'+esc(r.name)+'">⏰ '+esc(r.name)+(r.ot_hours?' ('+r.ot_hours+'h)':'')+'</button>'}).join('');
+ h+='<button class="btn s" id="bk">⬅️ '+t().back+'</button>';
+}
+$('view').innerHTML=h;bind();
+}
+function bind(){
+if($('lb'))$('lb').onclick=function(){post('/api/supervisor/login',{phone:$('lp').value}).then(function(r){if(r.error){$('le').textContent='⚠️ '+r.error;return}me=r;render()})};
+var sb=document.querySelectorAll('[data-site]');for(var i=0;i<sb.length;i++)(function(x){x.onclick=function(){site=x.dataset.site;post('/api/supervisor/session',{phone:me.phone,site:site}).then(function(r){sess=r;load()})}})(sb[i]);
+var tb=document.querySelectorAll('[data-tab]');for(var j=0;j<tb.length;j++)(function(x){x.onclick=function(){tab=x.dataset.tab;render()}})(tb[j]);
+var ob=document.querySelectorAll('[data-ot]');for(var k=0;k<ob.length;k++)(function(x){x.onclick=function(){openOT(x.dataset.ot,x.dataset.nm)}})(ob[k]);
+if($('bk'))$('bk').onclick=function(){site=null;sess=null;render()};
+if(tab==='qr'&&sess&&$('qr')){try{RCQRdraw($('qr'),location.origin+'/scan?t='+sess.token,520)}catch(e){} $('vs').innerHTML=sess.until?'✅ '+t().valid+' <b>'+esc(sess.until)+'</b>':''}
+}
+function load(){get('/api/supervisor/dashboard?phone='+encodeURIComponent(me.phone)+'&site='+encodeURIComponent(site)).then(function(r){rows=r.attendance||[];render()})}
+var otPhone=null;
+function openOT(p,n){otPhone=p;$('mt').textContent='⏰ '+n;$('mh').value='';$('modal').style.display='flex'}
+$('mok').onclick=function(){var h=parseFloat($('mh').value);if(!(h>0))return;$('modal').style.display='none';
+post('/api/supervisor/ot',{supervisor_phone:me.phone,phone:otPhone,site:site,ot_hours:h}).then(function(){alert('✅ '+t().sent);load()})};
+$('mno').onclick=function(){$('modal').style.display='none'};
+function qrMode(){get('/api/live?t='+encodeURIComponent(tok)).then(function(r){
+if(r.status==='invalid'){$('view').innerHTML='<div class="card bad"><div class="ico">⛔</div><h2 style="text-align:center">'+t().invalid+'</h2></div>';return}
+$('view').innerHTML='<div class="chips"><div class="chip"><small>📍 '+t().site+'</small><b>'+esc(r.site)+'</b></div><div class="chip"><small>📅 '+t().date+'</small><b>'+fd(r.date)+'</b></div></div>'+
+'<div class="card"><canvas id="qr"></canvas><div class="sub">'+(r.open?'✅ '+t().valid+' <b>'+esc(r.until)+'</b>':'⏰ '+t().closedat)+'</div></div>'+
+'<div class="card"><h2>📋 '+t().present+': '+r.list.length+'</h2><table><tbody>'+r.list.map(function(x,i){return '<tr><td>'+(r.list.length-i)+'</td><td>'+esc(x.name)+(x.pending?' ⏳':'')+'</td><td>'+esc(x.time)+'</td></tr>'}).join('')+'</tbody></table></div>';
+try{RCQRdraw($('qr'),location.origin+'/scan?t='+tok,520)}catch(e){}})}
+bindLangs(function(){render()});setDir();render();
+if(tok)setInterval(qrMode,15000);else setInterval(function(){if(me&&site)load()},15000);
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen')}catch(e){}
-document.addEventListener('visibilitychange',function(){try{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen')}catch(e){}});
 </script></body></html>`;
 }
 
-/* ------------------------------------------------------------------ admin page */
 export function adminPage() {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RollCall Admin</title><style>${BASE_CSS}
-.wrap{max-width:1100px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.tabs button{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;background:#dce4f0;color:#14213d}
-.tabs button.on{background:#14213d;color:#fff}
-.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0002;margin-bottom:14px}
-.panel h3{margin:0 0 10px}
-label{display:block;font-size:13px;color:#51607a;margin:8px 0 3px;font-weight:600}
-input,select,textarea{font-size:16px;padding:9px 10px;border:2px solid #c3cddd;border-radius:10px;width:100%;font-family:inherit}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
-button.b{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;background:#1d4e89;color:#fff;cursor:pointer}
-button.b.g{background:#1e8e5a}button.b.r{background:#c0392b}button.b.o{background:#e07a1f}button.b.s{background:#6b7a90}
-button.sm{padding:6px 10px;font-size:13px}
-table.t{width:100%;border-collapse:collapse;font-size:14px}
-table.t th{background:#14213d;color:#fff;text-align:left;padding:8px;position:sticky;top:0}
-table.t td{padding:7px 8px;border-bottom:1px solid #e4e9f1;vertical-align:middle}
-.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
-.pill.g{background:#d9f2e4;color:#16774a}.pill.r{background:#fde0e0;color:#b3261e}.pill.o{background:#ffe8cc;color:#a85a00}
-#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
-#modal .box{background:#fff;border-radius:16px;padding:18px;text-align:center;max-width:94vw}
-#modal canvas{width:min(80vw,420px);height:auto;image-rendering:pixelated}
-.muted{color:#6b7a90;font-size:13px}.hide{display:none}
-code{background:#eef2f8;padding:2px 6px;border-radius:6px;word-break:break-all}
-</style></head><body>
-<div class="top"><b>RollCall · Admin</b><button class="b s sm" id="logout" onclick="logout()">Log out</button></div>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RollCall Admin</title><style>${CSS}.wrap{max-width:1100px}</style></head><body>
+<div class="top"><b>👑 RollCall Admin</b><button class="btn s sm hide" id="lo">🚪 Logout</button></div>
 <div class="wrap">
-<div id="login" class="panel hide" style="max-width:380px;margin:40px auto"><h3>Admin PIN</h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="b g" style="width:100%;margin-top:12px" onclick="doLogin()">Enter</button><div id="lerr" class="muted" style="color:#c00;margin-top:8px"></div></div>
-<div id="app" class="hide">
- <div class="tabs" id="tabs"></div>
-
- <div id="p_qr" class="pn">
-  <div class="panel"><h3>1 · Generate today's QR for a site</h3>
-   <div class="row"><div><label>Site name (type exactly like the Excel tab name)</label><input id="site" list="sites" placeholder="e.g. Wafra"><datalist id="sites"></datalist></div>
-   <div><label>Date</label><input id="qdate" type="date"></div>
-   <div><label>Supervisor WhatsApp number (optional, remembered)</label><input id="sup" inputmode="numeric" placeholder="e.g. 5xxxxxxx"></div></div>
-   <button class="b g" style="margin-top:12px" onclick="gen()">Generate QR</button> <span class="muted">QR stays alive 8 hours from generation. Use “Re-open” to give another 8 hours.</span></div>
-  <div class="panel"><h3>2 · QR codes for the selected date</h3><div id="sessions"></div></div>
- </div>
-
- <div id="p_att" class="pn hide"><div class="panel"><h3>Attendance</h3>
-  <div class="row"><div><label>Date</label><input id="adate" type="date" onchange="loadAtt()"></div><div><label>Search</label><input id="asearch" oninput="renderAtt()" placeholder="name / phone / site"></div></div>
-  <div id="asum" class="muted" style="margin:10px 0"></div><div style="overflow:auto;max-height:65vh"><table class="t" id="atable"></table></div></div></div>
-
- <div id="p_cas" class="pn hide"><div class="panel"><h3>New workers waiting for your approval</h3><div class="muted">Supervisors register unknown phone numbers on the spot. Their attendance is NOT exported to Excel until you confirm them here.</div><div id="cas" style="margin-top:10px"></div></div></div>
-
- <div id="p_lab" class="pn hide">
-  <div class="panel"><h3>Import workers from Excel</h3><div class="muted">In Excel open the sheet <b>QR_ROSTER</b>, select the 4 columns (PHONE, NAME, CIVIL ID, TEAM), copy, paste here, press Import. Safe to repeat – existing numbers are updated.</div>
-   <textarea id="imp" rows="6" placeholder="PHONE ⇥ NAME ⇥ CIVIL ID ⇥ TEAM"></textarea><button class="b g" style="margin-top:10px" onclick="doImport()">Import</button> <span id="impmsg" class="muted"></span></div>
-  <div class="panel"><h3>Workers</h3><input id="lsearch" oninput="renderLab()" placeholder="search…" style="margin-bottom:10px"><div id="lcount" class="muted"></div><div style="overflow:auto;max-height:55vh"><table class="t" id="ltable"></table></div></div>
- </div>
-
- <div id="p_xl" class="pn hide"><div class="panel"><h3>Bring attendance into Excel</h3>
-  <p>Your private data link (never share it):</p><p><code id="xurl">…</code></p><button class="b" onclick="copyX()">Copy link</button>
-  <ol><li>In Excel: <b>Data → Get Data → From Other Sources → From Web</b>, paste the link, press OK.</li>
-  <li>Press <b>Load To…</b> → <b>Existing worksheet</b> → sheet <b>QR_DATA</b>, cell <b>A1</b>.</li>
-  <li>Every night: <b>Data → Refresh All</b>. Blue cells appear on the site sheets by themselves.</li></ol>
-  <p class="muted">The link returns the last 45 days of confirmed attendance. To get another range add <code>&from=2026-11-01&to=2026-11-30</code>.</p></div></div>
+<div id="login" class="card hide" style="max-width:360px;margin:40px auto"><div class="ico">🔐</div><h2 style="text-align:center">Admin PIN</h2><input id="pin" class="big" type="password" inputmode="numeric"><button class="btn g" id="li">🔑 Enter</button><div id="lerr" class="sub" style="color:#b3121f"></div></div>
+<div id="app" class="hide"><div class="tabs" id="tabs"></div><div id="panel"></div></div>
 </div>
-</div>
-<div id="modal" onclick="if(event.target===this)this.style.display='none'"><div class="box"><div id="mt" style="font-weight:800;font-size:20px;margin-bottom:8px"></div><canvas id="mc"></canvas><div id="mu" class="muted" style="margin-top:8px;word-break:break-all"></div><button class="b s" style="margin-top:10px" onclick="document.getElementById('modal').style.display='none'">Close</button></div></div>
+<div id="modal"><div class="box"><div id="mt" style="font-weight:800;font-size:19px;margin-bottom:8px"></div><canvas id="mc"></canvas><div id="mu" class="muted" style="margin-top:8px"></div><button class="btn s" id="mx">✖ Close</button></div></div>
 <script>${QR_JS}</script>
-<script>
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function api(p,body){var o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
-  return fetch(p,o).then(function(r){if(r.status===401){showLogin();throw new Error('auth')}return r.json()})}
-function showLogin(){$('app').className='hide';$('login').className='panel';$('logout').style.display='none'}
-function doLogin(){fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:$('pin').value})}).then(function(r){return r.json().then(function(j){return [r.status,j]})}).then(function(x){
-  if(x[0]===200){$('login').className='panel hide';start()}else $('lerr').textContent=x[1].error||'Wrong PIN'})}
-function logout(){fetch('/api/admin/logout',{method:'POST'}).then(function(){location.reload()})}
-var TABS=[['qr','QR codes'],['att','Attendance'],['cas','New workers'],['lab','Workers'],['xl','Excel link']];
-function tab(k){document.querySelectorAll('.pn').forEach(function(e){e.className='pn hide'});$('p_'+k).className='pn';
-  document.querySelectorAll('#tabs button').forEach(function(b){b.className=b.dataset.k===k?'on':''});
-  if(k==='att')loadAtt();if(k==='cas')loadCas();if(k==='lab')loadLab();if(k==='xl')loadX();if(k==='qr')loadSess()}
-function today(){var d=new Date(Date.now()+3*3600e3);return d.toISOString().slice(0,10)}
-function start(){$('app').className='';$('logout').style.display='';
-  $('tabs').innerHTML=TABS.map(function(t){return '<button data-k="'+t[0]+'" onclick="tab(\\''+t[0]+'\\')">'+t[1]+'</button>'}).join('');
-  $('qdate').value=today();$('adate').value=today();$('qdate').onchange=loadSess;
-  try{var s=JSON.parse(localStorage.getItem('rc_sup')||'{}');window.supMap=s}catch(e){window.supMap={}}
-  $('site').onchange=function(){$('sup').value=supMap[$('site').value.toLowerCase()]||$('sup').value};
-  tab('qr')}
-function gen(){var site=$('site').value.trim();if(!site){alert('Type the site name');return}
-  var sp=$('sup').value.replace(/\\D/g,'');if(sp){supMap[site.toLowerCase()]=sp;localStorage.setItem('rc_sup',JSON.stringify(supMap))}
-  api('/api/admin/session',{site:site,date:$('qdate').value}).then(function(r){if(r.error){alert(r.error);return}loadSess();showQR(r.token,r.site,r.date)})}
-function loadSess(){api('/api/admin/sessions?date='+$('qdate').value).then(function(r){
-  $('sites').innerHTML=r.sites.map(function(s){return '<option value="'+esc(s)+'">'}).join('');
-  $('sessions').innerHTML=r.list.length?'<table class="t"><tr><th>Site</th><th>Date</th><th>Status</th><th>Scanned</th><th></th></tr>'+r.list.map(function(s){
-   return '<tr><td><b>'+esc(s.site)+'</b></td><td>'+esc(s.date)+'</td><td>'+(s.open?'<span class="pill g">open until '+esc(s.until)+'</span>':'<span class="pill r">closed '+esc(s.until)+'</span>')+'</td><td><b>'+s.count+'</b></td><td style="white-space:nowrap">'+
-   '<button class="b sm" onclick="showQR(\\''+s.token+'\\',\\''+esc(s.site).replace(/\\'/g,'')+'\\',\\''+s.date+'\\')">Show QR</button> '+
-   '<button class="b g sm" onclick="wa(\\''+s.token+'\\',\\''+encodeURIComponent(s.site)+'\\',\\''+s.date+'\\',\\''+esc(s.until)+'\\')">WhatsApp</button> '+
-   '<button class="b o sm" onclick="reopen(\\''+encodeURIComponent(s.site)+'\\',\\''+s.date+'\\')">Re-open 8h</button></td></tr>'}).join('')+'</table>':'<div class="muted">No QR generated for this date yet.</div>'})}
-function showQR(tok,site,date){var u=location.origin+'/scan?t='+tok;$('mt').textContent=site+' · '+date.split('-').reverse().join('/');RCQRdraw($('mc'),u,520);
-  $('mu').innerHTML='Supervisor page: <code>'+esc(location.origin+'/q/'+tok)+'</code>';$('modal').style.display='flex'}
-function reopen(site,date){api('/api/admin/session',{site:decodeURIComponent(site),date:date,reopen:true}).then(loadSess)}
-function wa(tok,site,date,until){site=decodeURIComponent(site);var n=(supMap[site.toLowerCase()]||$('sup').value||'').replace(/\\D/g,'');if(n.length===8)n='965'+n;
-  var msg='RollCall ✅\\n'+site+' · '+date.split('-').reverse().join('/')+'\\nAfter TBT open this link and show the QR code to the workers (valid until '+until+'):\\n'+location.origin+'/q/'+tok;
-  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank')}
-var ATT=[];
-function loadAtt(){api('/api/admin/attendance?date='+$('adate').value).then(function(r){ATT=r.list;renderAtt()})}
-function renderAtt(){var q=$('asearch').value.toLowerCase();var L=ATT.filter(function(a){return !q||(a.name+a.phone+a.site).toLowerCase().indexOf(q)>-1});
-  var by={};ATT.forEach(function(a){by[a.site]=(by[a.site]||0)+1});$('asum').textContent='Total '+ATT.length+'  ·  '+Object.keys(by).map(function(k){return k+': '+by[k]}).join('  ·  ');
-  $('atable').innerHTML='<tr><th>Time</th><th>Site</th><th>Name</th><th>Phone</th><th>Team</th><th></th><th></th></tr>'+L.map(function(a){return '<tr><td>'+esc(a.time)+'</td><td>'+esc(a.site)+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.phone)+'</td><td>'+esc(a.team)+'</td><td>'+(a.confirmed?'':'<span class="pill o">new – unconfirmed</span>')+'</td><td><button class="b r sm" onclick="delAtt('+a.id+')">Remove</button></td></tr>'}).join('')}
-function delAtt(id){if(confirm('Remove this attendance entry?'))api('/api/admin/attendance/delete',{id:id}).then(loadAtt)}
-function loadCas(){api('/api/admin/casuals').then(function(r){$('cas').innerHTML=r.list.length?r.list.map(function(c,i){return '<div class="panel" style="background:#fff9ec"><div class="row"><div><label>Phone</label><b>'+esc(c.phone)+'</b><div class="muted">'+esc(c.site)+' · '+esc(c.date)+'</div></div><div><label>Name</label><input id="cn'+i+'" value="'+esc(c.name)+'"></div><div><label>Civil ID</label><input id="cc'+i+'" value="'+esc(c.civil_id||'')+'"></div><div><label>Team</label><select id="ct'+i+'"><option'+(c.team==='SANJEEV'?' selected':'')+'>SANJEEV</option><option'+(c.team==='FOREMAN'?' selected':'')+'>FOREMAN</option></select></div></div><div style="margin-top:10px"><button class="b g" onclick="casOk('+i+',\\''+c.phone+'\\')">Confirm</button> <button class="b r" onclick="casNo(\\''+c.phone+'\\')">Reject</button></div></div>'}).join(''):'<div class="muted">Nothing waiting.</div>'})}
-function casOk(i,p){api('/api/admin/casual/confirm',{phone:p,name:$('cn'+i).value,civil_id:$('cc'+i).value,team:$('ct'+i).value}).then(loadCas)}
-function casNo(p){if(confirm('Reject and delete this worker and his attendance?'))api('/api/admin/casual/reject',{phone:p}).then(loadCas)}
-var LAB=[];
-function loadLab(){api('/api/admin/labourers').then(function(r){LAB=r.list;renderLab()})}
-function renderLab(){var q=$('lsearch').value.toLowerCase();var L=LAB.filter(function(a){return !q||(a.name+a.phone+(a.civil_id||'')).toLowerCase().indexOf(q)>-1});$('lcount').textContent=LAB.length+' workers ('+LAB.filter(function(x){return x.is_active}).length+' active)';
-  $('ltable').innerHTML='<tr><th>Phone</th><th>Name</th><th>Civil ID</th><th>Team</th><th>Type</th><th></th></tr>'+L.map(function(a){return '<tr><td>'+esc(a.phone)+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.civil_id||'')+'</td><td>'+esc(a.team)+'</td><td>'+(a.is_casual?'casual':'regular')+(a.confirmed?'':' <span class="pill o">unconfirmed</span>')+'</td><td><button class="b sm '+(a.is_active?'s':'g')+'" onclick="act(\\''+a.phone+'\\','+(a.is_active?0:1)+')">'+(a.is_active?'Deactivate':'Activate')+'</button></td></tr>'}).join('')}
-function act(p,v){api('/api/admin/labourer',{phone:p,is_active:v}).then(loadLab)}
-function doImport(){api('/api/admin/labourers/import',{text:$('imp').value}).then(function(r){$('impmsg').textContent=r.error||('Imported '+r.imported+' workers'+(r.skipped?(', skipped '+r.skipped+' lines'):''));if(!r.error){$('imp').value='';loadLab()}})}
-function loadX(){api('/api/admin/exporturl').then(function(r){$('xurl').textContent=r.url})}
-function copyX(){navigator.clipboard.writeText($('xurl').textContent);alert('Copied')}
-fetch('/api/admin/ping').then(function(r){if(r.status===200)start();else showLogin()});
-</script></body></html>`;
-}
+<script>${UTIL}
+var TABS=[['sites','🏗️ Sites'],['qr','🎫 QR'],['att','📋 Attendance'],['app','⏳ Approvals'],['lab','👷 Workers'],['staff','👔 Staff'],['veh','🚚 Vehicles'],['xl','📊 Excel'],['lock','🔒 Lock']];
+var cur='sites',DATA={};
+function today(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}
+function api(p,b){return fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(r.status===401){showLogin();throw 0}return r.json()})}
+function showLogin(){$('app').className='hide';$('login').className='card';$('lo').className='btn s sm hide'}
+function start(){$('login').className='card hide';$('app').className='';$('lo').className='btn s sm';
+$('tabs').innerHTML=TABS.map(function(t){return '<button data-k="'+t[0]+'">'+t[1]+'</button>'}).join('');
+var b=$('tabs').querySelectorAll('button');for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){go(x.dataset.k)}})(b[i]);go('sites')}
+function go(k){cur=k;var b=$('tabs').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.k===k?'on':'';$('panel').innerHTML='<div class="card"><div class="ico">⏳</div></div>';LOAD[k]()}
+$('mx').onclick=function(){$('modal').style.display='none'};
+$('lo').onclick=function(){api('/api/admin/logout',{}).then(function(){location.reload()})};
+$('li').onclick=function(){api('/api/admin/login',{pin:$('pin').value}).then(function(r){if(r.error)$('lerr').textContent='⚠️ '+r.error;else start()}).catch(function(){})};
+function showQR(tok,site){$('mt').textContent='🏗️ '+site;RCQRdraw($('mc'),location.origin+'/scan?t='+tok,520);
+$('mu').innerHTML='👷‍♂️ Supervisor link:<br><code>'+esc(location.origin+'/q/'+tok)+'</code><br><br>📱 All supervisors: <code>'+esc(location.origin+'/q/')+'</code>';$('modal').style.display='flex'}
+var LOAD={};
+LOAD.sites=function(){api('/api/admin/sites').then(function(r){DATA.sites=r.list;
+$('panel').innerHTML='<div class="card"><h2>🏗️➕ Create site</h2><label>Site name (= Excel tab)</label><input id="sn"><label>📍 Location</label><input id="sl"><button class="btn g" id="sb">✅ Create</button></div>'+
+'<div class="card"><h2>🏗️ Sites ('+r.list.length+')</h2><table><tbody>'+r.list.map(function(s){return '<tr><td><b>'+esc(s.name)+'</b><div class="muted">'+esc(s.location||'')+'</div></td><td>'+(s.is_active?'<span class="pill g">active</span>':'<span class="pill r">off</span>')+'</td><td><button class="btn sm s" data-tg="'+s.id+'" data-v="'+(s.is_active?0:1)+'">'+(s.is_active?'🚫 Off':'✅ On')+'</button></td></tr>'}).join('')+'</tbody></table></div>';
+$('sb').onclick=function(){api('/api/admin/site/upsert',{name:$('sn').value,location:$('sl').value}).then(LOAD.sites)};
+var b=$('panel').querySelectorAll('[data-tg]');for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){api('/api/admin/site/toggle',{id:Number(x.dataset.tg),is_active:Number(x.dataset.v)}).then(LOAD.sites)}})(b[i]);
+})};
+LOAD.qr=function(){api('/api/admin/sites').then(function(s){
+$('panel').innerHTML='<div class="card"><h2>🎫 Generate QR</h2><label>🏗️ Site</label><select id="qs">'+s.list.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('')+'</select><label>📅 Date</label><input id="qd" type="date" value="'+today()+'"><button class="btn g" id="qg">🎫 Generate</button></div><div class="card" id="ql"></div>';
+$('qg').onclick=function(){api('/api/admin/session',{site:$('qs').value,date:$('qd').value}).then(function(r){if(r.error)return alert(r.error);showQR(r.token,r.site);LOAD.qr()})};
+api('/api/admin/sessions?date='+today()).then(function(r){$('ql').innerHTML='<h2>📅 Today</h2><table><tbody>'+(r.list.length?r.list.map(function(x){return '<tr><td><b>'+esc(x.site)+'</b></td><td>'+(x.open?'<span class="pill g">open</span>':'<span class="pill r">closed</span>')+'</td><td>👷 '+x.count+'</td><td><button class="btn sm" data-q="'+esc(x.token)+'" data-s="'+esc(x.site)+'">🎫</button></td></tr>'}).join(''):'<tr><td class="muted">None yet</td></tr>')+'</tbody></table>';
+var b=$('ql').querySelectorAll('[data-q]');for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){showQR(x.dataset.q,x.dataset.s)}})(b[i]);});
+})};
+LOAD.att=function(){$('panel').innerHTML='<div class="card"><label>📅 Date</label><input id="ad" type="date" value="'+today()+'"><div id="at"></div></div>';
+function L(){api('/api/admin/attendance?date='+$('ad').value).then(function(r){
+$('at').innerHTML='<div class="muted">Total '+r.list.length+'</div><table><thead><tr><th>🕐</th><th>🏗️</th><th>👤</th><th>👥</th><th>⏰</th></tr></thead><tbody>'+r.list.map(function(a){return '<tr><td>'+esc(a.time)+'</td><td>'+esc(a.site)+'</td><td>'+esc(a.name)+(a.confirmed?'':' ⏳')+'</td><td>'+esc(a.team)+'</td><td>'+(a.ot_hours?a.ot_hours+'h':'—')+'</td></tr>'}).join('')+'</tbody></table>'})}
+$('ad').onchange=L;L()};
+LOAD.app=function(){Promise.all([api('/api/admin/casuals'),api('/api/admin/ot?status=pending')]).then(function(x){
+var cas=x[0].list,ot=x[1].list;
+$('panel').innerHTML='<div class="card"><h2>🆕👤 New workers ('+cas.length+')</h2>'+(cas.length?cas.map(function(c,i){return '<div class="card warn"><b dir="ltr">'+esc(c.phone)+'</b><div class="muted">🏗️ '+esc(c.site)+' · '+esc(c.date||'')+'</div><label>👤 Name</label><input id="cn'+i+'" value="'+esc(c.name)+'"><label>🪪 Civil ID</label><input id="cc'+i+'"><label>👥 Team</label><select id="ct'+i+'"><option'+(c.team==='SANJEEV'?' selected':'')+'>SANJEEV</option><option'+(c.team==='FOREMAN'?' selected':'')+'>FOREMAN</option></select><button class="btn g" data-ok="'+esc(c.phone)+'" data-i="'+i+'">✅ Approve</button><button class="btn s" data-no="'+esc(c.phone)+'">🚫 Deny</button></div>'}).join(''):'<div class="muted">Nothing pending 🎉</div>')+'</div>'+
+'<div class="card"><h2>⏰💰 Overtime ('+ot.length+')</h2>'+(ot.length?ot.map(function(o){return '<div class="card blue"><b>'+(esc(o.labourer_name)||'🚜 Equipment')+'</b><div class="muted">🏗️ '+esc(o.site)+' · 📅 '+esc(o.date)+' · ➕ '+o.ot_hours+'h</div><div class="muted">👷‍♂️ by '+esc(o.marked_by)+'</div><button class="btn g" data-otok="'+o.id+'">✅ Approve</button><button class="btn s" data-otno="'+o.id+'">🚫 Deny</button></div>'}).join(''):'<div class="muted">Nothing pending 🎉</div>')+'</div>';
+var q=function(sel,fn){var b=$('panel').querySelectorAll(sel);for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){fn(x)}})(b[i])};
+q('[data-ok]',function(x){var i=x.dataset.i;api('/api/admin/casual/confirm',{phone:x.dataset.ok,name:$('cn'+i).value,civil_id:$('cc'+i).value,team:$('ct'+i).value}).then(LOAD.app)});
+q('[data-no]',function(x){api('/api/admin/casual/reject',{phone:x.dataset.no}).then(LOAD.app)});
+q('[data-otok]',function(x){api('/api/admin/ot/decide',{id:Number(x.dataset.otok),approve:1}).then(LOAD.app)});
+q('[data-otno]',function(x){api('/api/admin/ot/decide',{id:Number(x.dataset.otno),approve:0}).then(LOAD.app)});
+})};
+LOAD.lab=function(){$('panel').innerHTML='<div class="card"><h2>📥 Import from Excel</h2><div class="muted">PHONE ⇥ NAME ⇥ CIVIL ID ⇥ TEAM ⇥ NATIONALITY</div><textarea id="imp" rows="5"></textarea><button class="btn g" id="ib">📥 Import</button><div id="im" class="muted"></div></div><div class="card"><h2>👷 Workers</h2><input id="ls" placeholder="🔍 search"><div id="lt"></div></div>';
+function R(q){api('/api/admin/labourers').then(function(r){var L=r.list.filter(function(a){return !q||(a.name+a.phone).toLowerCase().indexOf(q)>-1});
+$('lt').innerHTML='<div class="muted">'+r.list.length+' workers</div><table><tbody>'+L.map(function(a){return '<tr><td>'+esc(a.name)+'<div class="muted" dir="ltr">'+esc(a.phone)+' · '+esc(a.team)+'</div></td><td><button class="btn sm '+(a.is_active?'s':'g')+'" data-a="'+esc(a.phone)+'" data-v="'+(a.is_active?0:1)+'">'+(a.is_active?'🚫':'✅')+'</button></td></tr>'}).join('')+'</tbody></table>';
+var b=$('lt').querySelectorAll('[data-a]');for(var i=0;i<b.length;i++)(function(x){x.onclick=function(){api('/api/admin/labourer',{phone:x.dataset.a,is_active:Number(x.dataset.v)}).then(function(){R($('ls').value.toLowerCase())})}})(b[i]);})}
+$('ls').oninput=function(){R(this.value.toLowerCase())};R('');
+$('ib').onclick=function(){api('/api/admin/labourers/import',{text:$('imp').value}).then(function(r){$('im').textContent=r.error||('✅ '+r.imported+' imported');R('')})}};
+LOAD.staff=function(){api('/api/admin/supervisors').then(function(r){
+$('panel').innerHTML='<div class="card"><h2>👔➕ Add staff</h2><label>📱 Phone</label><input id="sp" inputmode="numeric"><label>👤 Name</label><input id="sn2"><label>🎭 Role</label><select id="sr"><option value="supervisor">👷‍♂️ Supervisor</option><option value="engineer">👨‍💼 Engineer</option><option value="driver">🚗 Driver</option><option value="admin">👑 Admin</option></select><label>✈️ Telegram chat ID</label><input id="st"><label>🌐 Language</label><select id="sg"><option value="en">English</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="ur">اردو</option></select><button class="btn g" id="sb2">✅ Save</button></div>'+
+'<div class="card"><h2>👔 Staff ('+r.list.length+')</h2><table><tbody>'+r.list.map(function(s){return '<tr><td>'+esc(s.name)+'<div class="muted" dir="ltr">'+esc(s.phone)+'</div></td><td>'+esc(s.role)+'</td><td>'+(s.is_active?'<span class="pill g">on</span>':'<span class="pill r">off</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+$('sb2').onclick=function(){api('/api/admin/supervisor/upsert',{phone:$('sp').value,name:$('sn2').value,role:$('sr').value,telegram_chat_id:$('st').value,preferred_lang:$('sg').value}).then(LOAD.staff)}})};
+LOAD.veh=function(){api('/api/admin/vehicles').then(function(r){
+$('panel').innerHTML='<div class="card"><h2>🚚➕ Add vehicle</h2><label>🚚 Name</label><input id="vn"><label>🔢 Plate</label><input id="vp"><label>🏷️ Type</label><input id="vt"><button class="btn g" id="vb">✅ Save</button></div><div class="card"><table><tbody>'+r.list.map(function(v){return '<tr><td>'+esc(v.name)+'</td><td>'+esc(v.plate||'')+'</td><td>'+esc(v.type||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+$('vb').onclick=function(){api('/api/admin/vehicle/upsert',{name:$('vn').value,plate:$('vp').value,type:$('vt').value}).then(LOAD.veh)}})};
+LOAD.xl=function(){Promise.all([api('/api/admin/exporturl'),api('/api/admin/driver/exporturl')]).then(function(x){
+$('panel').innerHTML='<div class="card"><h2>📊👷 Attendance → Excel</h2><code>'+esc(x[0].url)+'</code><button class="btn" id="c1">📋 Copy</button></div><div class="card"><h2>📊🚗 Drivers → Excel</h2><code>'+esc(x[1].url)+'</code><button class="btn" id="c2">📋 Copy</button></div><div class="card"><div class="muted">Excel → Data → Get Data → From Web → paste → Load to QR_DATA!A1 → Refresh All</div></div>';
+$('c1').onclick=function(){navigator.clipboard.writeText(x[0].url);alert('✅ Copied')};$('c2').onclick=function(){navigator.clipboard.writeText(x[1].
