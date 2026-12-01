@@ -1,3 +1,4 @@
+import { adminDriversPage } from './adminDrivers.js';
 import { scanPage, supervisorPage, adminPage } from './pages.js';
 import { driverPage } from './driverPage.js';
 import { pickLang, buildNotice } from './i18n.js';
@@ -51,7 +52,13 @@ async function notifyLabourer(e, lab, type, vars) { if (!lab.telegram_chat_id) r
 async function markAttendance(e, s, phone, lab) {
   const now = Date.now();
   const r = await e.DB.prepare('INSERT OR IGNORE INTO attendance(phone,site,date,scanned_at,token,status,supervisor_phone) VALUES(?,?,?,?,?,?,?)').bind(phone, s.site, s.date, now, s.token, 'approved', s.supervisor_phone || null).run();
-  if (r.meta.changes === 0) { const old = await e.DB.prepare('SELECT scanned_at FROM attendance WHERE phone=? AND site=? AND date=?').bind(phone, s.site, s.date).first(); return { status: 'already', name: lab.name, time: kwTime(e, old?.scanned_at ?? now), phone }; }
+  if (s.supervisor_phone) {
+    await e.DB.prepare('INSERT INTO supervisor_attendance(phone,site,date,first_scan_at,token,scan_count) VALUES(?,?,?,?,?,1) ON CONFLICT(phone,site,date) DO UPDATE SET scan_count=scan_count+1').bind(s.supervisor_phone, s.site, s.date, now, s.token).run();
+  }
+  if (r.meta.changes === 0) {
+    const old = await e.DB.prepare('SELECT scanned_at FROM attendance WHERE phone=? AND site=? AND date=?').bind(phone, s.site, s.date).first();
+    return { status: 'already', name: lab.name, time: kwTime(e, old?.scanned_at ?? now), phone, site: s.site, date: s.date };
+  }
   return { status: 'ok', name: lab.name, time: kwTime(e, now), site: s.site, date: s.date, pending: lab.confirmed ? 0 : 1, phone };
 }
 async function sendScanNotice(e, s, lab, time, status) {
@@ -193,7 +200,10 @@ async function supervisorDashboard(e, url) {
   const phone = normPhone(url.searchParams.get('phone') || ''); const sup = await getSupervisor(e, phone); if (!sup) return json({ error: 'not_found' }, 404);
   const site = cleanSite(url.searchParams.get('site') || ''); const date = isDate(url.searchParams.get('date')) ? url.searchParams.get('date') : kwDate(e);
   const att = await e.DB.prepare("SELECT a.id,a.phone,l.name,l.team,l.confirmed,a.scanned_at,a.status,(SELECT SUM(ot_hours) FROM overtime_log o WHERE o.phone=a.phone AND o.site=a.site AND o.date=a.date AND o.status!='denied') ot_hours FROM attendance a JOIN labourers l ON l.phone=a.phone WHERE a.site=? AND a.date=? AND a.status!='denied' ORDER BY a.scanned_at").bind(site, date).all();
-  return json({ site, date, attendance: att.results.map((r) => ({ id: r.id, phone: r.phone, name: r.name, team: r.team, confirmed: r.confirmed, time: kwTime(e, r.scanned_at), ot_hours: r.ot_hours, status: r.status })) });
+  const eq = await e.DB.prepare('SELECT * FROM equipment_log WHERE site=? AND date=? ORDER BY logged_at').bind(site, date).all();
+  const supplies = await e.DB.prepare('SELECT * FROM supply_log WHERE site=? AND date=? ORDER BY logged_at').bind(site, date).all();
+  const presence = await e.DB.prepare('SELECT * FROM supervisor_attendance WHERE phone=? AND site=? AND date=?').bind(phone, site, date).first();
+  return json({ site, date, attendance: att.results.map((r) => ({ id: r.id, phone: r.phone, name: r.name, team: r.team, confirmed: r.confirmed, time: kwTime(e, r.scanned_at), ot_hours: r.ot_hours, status: r.status })), equipment: eq.results, supply: supplies.results, presence: presence ? { time: kwTime(e, presence.first_scan_at), count: presence.scan_count } : null });
 }
 async function supervisorMarkOT(e, req) {
   const b = await body(req); const phone = normPhone(b.supervisor_phone || ''); const sup = await getSupervisor(e, phone); if (!sup || sup.role === 'driver') return json({ error: 'not_found' }, 404);
@@ -281,7 +291,16 @@ async function adminOTDecide(e, req) {
 }
 async function adminLock(e, req) { const b = await body(req); const now = new Date(); const year = Number(b.year) || now.getFullYear(); const month = Number(b.month) || now.getMonth() + 1; const site = cleanSite(b.site || '') || null; await e.DB.prepare('INSERT OR IGNORE INTO payroll_periods(year,month,site,locked_by,locked_at,notes) VALUES(?,?,?,?,?,?)').bind(year, month, site, 'admin', Date.now(), String(b.notes || '').slice(0, 200)).run(); return json({ ok: true }); }
 async function isLocked(e, date, site) { const y = Number(date.slice(0, 4)), m = Number(date.slice(5, 7)); const r = await e.DB.prepare('SELECT 1 FROM payroll_periods WHERE year=? AND month=? AND (site IS NULL OR site=?) LIMIT 1').bind(y, m, site).first(); return !!r; }
-
+async function adminDrivers(e, url) {
+  const date = isDate(url.searchParams.get('date')) ? url.searchParams.get('date') : kwDate(e);
+  const r = await e.DB.prepare('SELECT d.*,v.name vehicle_name FROM driver_trips d LEFT JOIN vehicles v ON v.id=d.vehicle_id WHERE d.date=? ORDER BY d.driver_name,d.punch_in').bind(date).all();
+  return json({ list: r.results.map((t) => ({ id: t.id, driver: t.driver_name, phone: t.driver_phone, site: t.site, vehicle: t.vehicle_name || t.vehicle_id, in: t.punch_in ? kwTime(e, t.punch_in) : null, out: t.punch_out ? kwTime(e, t.punch_out) : null, pause_min: Math.round((t.pause_ms || 0) / 60000), hours: t.net_hours, ot: t.ot_hours, paused: !!t.pause_start })) });
+}
+async function adminSupPresence(e, url) {
+  const date = isDate(url.searchParams.get('date')) ? url.searchParams.get('date') : kwDate(e);
+  const r = await e.DB.prepare('SELECT s.*,sup.name FROM supervisor_attendance s LEFT JOIN supervisors sup ON sup.phone=s.phone WHERE s.date=? ORDER BY s.site,s.first_scan_at').bind(date).all();
+  return json({ list: r.results.map((x) => ({ name: x.name || x.phone, phone: x.phone, site: x.site, time: kwTime(e, x.first_scan_at), count: x.scan_count })) });
+}
 async function adminRoute(e, req, url) {
   const p = url.pathname;
   if (p === '/api/admin/login') return adminLogin(e, req);
@@ -291,6 +310,8 @@ async function adminRoute(e, req, url) {
   if (p === '/api/admin/session') return adminSession(e, req);
   if (p === '/api/admin/sessions') return adminSessions(e, url);
   if (p === '/api/admin/attendance') return adminAttendance(e, url);
+  if (p === '/api/admin/drivers') return adminDrivers(e, url);
+  if (p === '/api/admin/supervisors-present') return adminSupPresence(e, url);
   if (p === '/api/admin/attendance/delete') { const b = await body(req); await e.DB.prepare("UPDATE attendance SET status='denied' WHERE id=?").bind(Number(b.id) || 0).run(); return json({ ok: true }); }
   if (p === '/api/admin/casuals') return adminCasuals(e);
   if (p === '/api/admin/casual/confirm') return adminConfirmCasual(e, req);
@@ -334,6 +355,7 @@ export default {
     e.ctx = ctx; const url = new URL(req.url); const p = url.pathname;
     try {
       if (p === '/' || p === '/admin') return html(adminPage());
+      if (p === '/admin/drivers') return html(adminDriversPage());
       if (p === '/scan') return html(scanPage());
       if (p.startsWith('/q/')) return html(supervisorPage());
       if (p === '/driver') return html(driverPage());
