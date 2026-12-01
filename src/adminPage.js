@@ -11,7 +11,7 @@ export function adminPage() {
 <div id="modal"><div class="box"><div id="mt"></div><canvas id="mc"></canvas><div id="mu" class="muted"></div><button class="btn s" id="mx">✖ Close</button></div></div>
 <script>${QR_JS}</script>
 <script>${UTIL}
-var TABS=[['sites','🏗️ Sites'],['qr','🎫 QR'],['att','📋 Attendance'],['app','⏳ Approvals'],['lab','👷 Workers'],['staff','👔 Staff'],['veh','🚚 Vehicles'],['xl','📊 Excel'],['lock','🔒 Lock']];
+var TABS=[['sites','🏗️ Sites'],['qr','🎫 QR'],['att','📋 Labourers'],['drivers','🚗 Drivers'],['presence','👷‍♂️ Leads'],['app','⏳ Approvals'],['lab','👷 Workers'],['staff','👔 Staff'],['veh','🚚 Vehicles'],['xl','📊 Excel'],['lock','🔒 Lock']];
 function today(){return new Date(Date.now()+10800000).toISOString().slice(0,10)}
 function api(p,b){return fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(r.status===401){showLogin();throw 0}return r.json()})}
 function showLogin(){$('app').className='hide';$('login').className='card'}
@@ -49,6 +49,24 @@ var h='<div class="muted">Total '+r.list.length+'</div><table><thead><tr><th>�
 for(var i=0;i<r.list.length;i++){var a=r.list[i];h+='<tr><td>'+esc(a.time)+'</td><td>'+esc(a.site)+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.team)+'</td><td>'+(a.ot_hours?a.ot_hours+'h':'-')+'</td></tr>'}
 h+='</tbody></table>';$('at').innerHTML=h})}
 $('ad').onchange=R;R()};
+L.drivers=function(){$('panel').innerHTML='<div class="card"><label>📅 Date</label><input id="dd" type="date" value="'+today()+'"><div id="dv"></div></div>';
+function R(){api('/api/admin/drivers?date='+$('dd').value).then(function(r){
+var active=0;for(var i=0;i<r.trips.length;i++){if(!r.trips[i].punch_out){active++}}
+var h='<div class="muted">Drivers: '+r.drivers.length+' · Trips: '+r.trips.length+' · Active: '+active+'</div>';
+h+='<h3>🚗 Trips</h3><table><thead><tr><th>👤</th><th>🏗️</th><th>🚙</th><th>🕐</th><th>⏱️</th><th>⏰</th></tr></thead><tbody>';
+for(var j=0;j<r.trips.length;j++){var x=r.trips[j];
+h+='<tr><td>'+esc(x.name)+'<div class="muted">'+esc(x.phone)+'</div></td><td>'+esc(x.site)+'</td><td>'+esc(x.vehicle)+'</td><td>'+esc(x.punch_in)+' → '+(x.punch_out?esc(x.punch_out):(x.paused?'⏸️ break':'🟢 running'))+'</td><td>'+(x.hours?x.hours+'h':'-')+'<div class="muted">break '+x.pause_minutes+'m</div></td><td>'+(x.ot_hours?x.ot_hours+'h':'-')+'</td></tr>'}
+h+='</tbody></table><h3>👤 Driver roster</h3><table><tbody>';
+for(var k=0;k<r.drivers.length;k++){var d=r.drivers[k];h+='<tr><td>'+esc(d.name)+'</td><td>'+esc(d.phone)+'</td><td>'+(d.is_active?'<span class="pill g">on</span>':'<span class="pill r">off</span>')+'</td></tr>'}
+h+='</tbody></table>';$('dv').innerHTML=h})}
+$('dd').onchange=R;R()};
+L.presence=function(){$('panel').innerHTML='<div class="card"><label>📅 Date</label><input id="pd" type="date" value="'+today()+'"><div id="pv"></div></div>';
+function R(){api('/api/admin/presence?date='+$('pd').value).then(function(r){
+var h='<div class="muted">Supervisor/engineer presence is confirmed when their QR receives labourer scans.</div><table><thead><tr><th>👷‍♂️</th><th>🏗️</th><th>✅</th><th>🕐</th><th>👷</th></tr></thead><tbody>';
+for(var i=0;i<r.list.length;i++){var x=r.list[i];
+h+='<tr><td>'+esc(x.name)+'<div class="muted">'+esc(x.phone)+'</div></td><td>'+esc(x.site)+'</td><td>'+(x.present?'<span class="pill g">Present</span>':'<span class="pill r">Waiting</span>')+'</td><td>'+esc(x.first||'-')+'</td><td>'+x.scans+'</td></tr>'}
+h+='</tbody></table>';$('pv').innerHTML=h})}
+$('pd').onchange=R;R()};
 L.app=function(){Promise.all([api('/api/admin/casuals'),api('/api/admin/ot?status=pending')]).then(function(x){
 var cas=x[0].list,ot=x[1].list;
 var h='<div class="card"><h2>🆕 New workers ('+cas.length+')</h2>';
@@ -86,7 +104,7 @@ for(var i=0;i<r.list.length;i++){var v=r.list[i];h+='<tr><td>'+esc(v.name)+'</td
 h+='</tbody></table></div>';$('panel').innerHTML=h;
 $('vb').onclick=function(){api('/api/admin/vehicle/upsert',{name:$('vn').value,plate:$('vp').value,type:$('vt').value}).then(L.veh)}})};
 L.xl=function(){Promise.all([api('/api/admin/exporturl'),api('/api/admin/driver/exporturl')]).then(function(x){
-$('panel').innerHTML='<div class="card"><h2>📊 Attendance</h2><code>'+esc(x[0].url)+'</code><button class="btn" id="c1">📋 Copy</button></div><div class="card"><h2>📊 Drivers</h2><code>'+esc(x[1].url)+'</code><button class="btn" id="c2">📋 Copy</button></div><div class="card"><div class="muted">Excel: Data - Get Data - From Web - paste - Load to QR_DATA A1 - Refresh All</div></div>';
+$('panel').innerHTML='<div class="card"><h2>📊 Labourers</h2><code>'+esc(x[0].url)+'</code><button class="btn" id="c1">📋 Copy</button></div><div class="card"><h2>📊 Drivers</h2><code>'+esc(x[1].url)+'</code><button class="btn" id="c2">📋 Copy</button></div><div class="card"><div class="muted">Excel: Data - Get Data - From Web - paste - Load to QR_DATA A1 - Refresh All</div></div>';
 $('c1').onclick=function(){navigator.clipboard.writeText(x[0].url);alert('✅ Copied')};
 $('c2').onclick=function(){navigator.clipboard.writeText(x[1].url);alert('✅ Copied')}})};
 L.lock=function(){api('/api/admin/locks').then(function(r){var d=new Date();
