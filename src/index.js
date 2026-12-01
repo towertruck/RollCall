@@ -110,7 +110,7 @@ async function body(req) {
 }
 
 const getSession = (e, t) =>
-  e.DB.prepare('SELECT * FROM sessions WHERE token=?').bind(String(t || '')').first();
+  e.DB.prepare('SELECT * FROM sessions WHERE token=?').bind(String(t || '')).first();
 
 const isOpen = (s) => s && !s.revoked && Date.now() <= s.expires_at;
 
