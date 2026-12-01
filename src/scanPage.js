@@ -1,5 +1,40 @@
 import { CSS, LANGBAR, T, NATS, UTIL } from './ui.js';
 
+const DUP = {
+  en: {
+    dup: 'Already marked',
+    info: 'This phone already has attendance today at this site.',
+    time: 'Time',
+    site: 'Site',
+    date: 'Date',
+    sup: 'Supervisor'
+  },
+  ar: {
+    dup: 'مسجل مسبقا',
+    info: 'هذا الهاتف لديه حضور اليوم في هذا الموقع.',
+    time: 'الوقت',
+    site: 'الموقع',
+    date: 'التاريخ',
+    sup: 'المشرف'
+  },
+  hi: {
+    dup: 'पहले से दर्ज',
+    info: 'इस फोन की हाजिरी आज इस साइट पर लग चुकी है.',
+    time: 'समय',
+    site: 'साइट',
+    date: 'तारीख',
+    sup: 'सुपरवाइजर'
+  },
+  ur: {
+    dup: 'پہلے سے درج',
+    info: 'اس فون کی حاضری آج اس سائٹ پر لگ چکی ہے.',
+    time: 'وقت',
+    site: 'سائٹ',
+    date: 'تاریخ',
+    sup: 'سپروائزر'
+  }
+};
+
 export function scanPage() {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RollCall</title><style>${CSS}</style></head><body>
 <div class="top"><b>👷 RollCall</b>${LANGBAR}</div>
@@ -9,9 +44,11 @@ export function scanPage() {
 <script>${UTIL}
 var TT=${JSON.stringify(T)};
 var NN=${JSON.stringify(NATS)};
+var DD=${JSON.stringify(DUP)};
 var tok=new URLSearchParams(location.search).get('t')||'';
 var info=null,state='form',res=null,team='FOREMAN',phone='';
 function t(){return TT[lang]}
+function d(){return DD[lang]}
 function render(){
 setDir();
 $('lS').textContent=t().site;$('lD').textContent=t().date;
@@ -21,7 +58,15 @@ var h='';
 if(state==='invalid'){h='<div class="card bad"><div class="ico">⛔</div><h2>'+t().invalid+'</h2></div>'}
 else if(state==='closed'){h='<div class="card"><div class="ico">⏰</div><h2>'+t().closed+'</h2></div>'}
 else if(state==='ok'){h='<div class="card ok"><div class="ico">✅</div><h2>'+t().ok+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+esc(res.time)+'</div></div>'}
-else if(state==='already'){h='<div class="card blue"><div class="ico">☑️</div><h2>'+t().already+'</h2><div class="nm">'+esc(res.name)+'</div></div>'}
+else if(state==='already'){
+h='<div class="card bad"><div class="ico">⚠️</div><h2>'+d().dup+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+d().info+'</div>';
+h+='<table><tbody>';
+h+='<tr><td>🕐 '+d().time+'</td><td><b>'+esc(res.time||'-')+'</b></td></tr>';
+h+='<tr><td>🏗️ '+d().site+'</td><td><b>'+esc(res.site||info&&info.site||'-')+'</b></td></tr>';
+h+='<tr><td>📅 '+d().date+'</td><td><b>'+fd(res.date||info&&info.date||'')+'</b></td></tr>';
+h+='<tr><td>👷‍♂️ '+d().sup+'</td><td><b>'+esc(res.supervisor||'-')+'</b></td></tr>';
+h+='</tbody></table></div>';
+}
 else if(state==='unknown'){
 h='<div class="card"><div class="ico">🆕</div><h2>'+t().neww+'</h2><div class="nm">'+esc(phone)+'</div>';
 h+='<label>👤 '+t().nm+'</label><input id="wn">';
