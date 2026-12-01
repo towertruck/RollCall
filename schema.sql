@@ -227,4 +227,4 @@ INSERT INTO settings(key,value) VALUES('absent_hour','10');        -- 10:00 Kuwa
 
 -- ── Seed yourself as admin (EDIT phone/name before running) ──
 INSERT INTO supervisors(phone,name,role,is_active,created_at)
-VALUES('96500000000','Master Admin','admin',1,0);
+VALUES('55308556','Ahamed','admin',1,0);
