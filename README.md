@@ -19,3 +19,4 @@ Cloudflare Worker backend powering the QR-based site attendance system.
 ```bash
 npm install
 npx wrangler dev
+
