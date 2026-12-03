@@ -115,3 +115,4 @@ $('lb2').onclick=function(){if(!confirm('Lock this month?')){return}api('/api/ad
 fetch('/api/admin/ping').then(function(r){if(r.status===200){start()}else{showLogin()}});
 </script></body></html>`;
 }
+
