@@ -70,3 +70,4 @@ function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'applic
 function get(u){return fetch(u).then(function(r){return r.json()})}
 function each(sel,fn){var b=document.querySelectorAll(sel);for(var i=0;i<b.length;i++){(function(x){x.onclick=function(){fn(x)}})(b[i])}}
 `;
+
