@@ -188,7 +188,6 @@ async function markAttendance(e, s, phone, lab) {
     status: 'ok', name: lab.name, time: kwTime(e, now),
     site: s.site, date: s.date, pending: lab.confirmed ? 0 : 1, phone
   };
-}
 
   return {
     status: 'ok',
