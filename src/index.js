@@ -189,7 +189,6 @@ async function markAttendance(e, s, phone, lab) {
     site: s.site, date: s.date, pending: lab.confirmed ? 0 : 1, phone
   };
 }
-}
 
   return {
     status: 'ok',
