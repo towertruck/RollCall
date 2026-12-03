@@ -1,7 +1,6 @@
 import { pickLang, buildNotice, LANGS } from './i18n.js';
 import { scanPage, supervisorPage, adminPage } from './pages.js';
 import { driverPage } from './driverPage.js';
-import { pickLang, buildNotice } from './i18n.js';
 
 const enc = new TextEncoder();
 const SEC = {
