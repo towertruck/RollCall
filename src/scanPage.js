@@ -2,6 +2,8 @@ import { CSS, LANGBAR, T, NATS, UTIL } from './ui.js';
 
 const DUP = {
   en: {
+    dup: 'Already marked',
+    info: 'This phone already has attendance today at this site.',
     other: 'Already marked at another site',
     otherInfo: 'This phone already has attendance today at the site below. Only one attendance per day.',
     time: 'Time',
@@ -10,14 +12,18 @@ const DUP = {
     sup: 'Supervisor'
   },
   ar: {
+    dup: 'مسجل مسبقا',
+    info: 'هذا الهاتف لديه حضور اليوم في هذا الموقع.',
     other: 'مسجل مسبقاً في موقع آخر',
-    otherInfo: '.هذا الهاتف لديه حضور اليوم في الموقع الموضح أدناه. يسمح بحضور واحد فقط في اليوم',
+    otherInfo: 'هذا الهاتف لديه حضور اليوم في الموقع الموضح أدناه. يسمح بحضور واحد فقط في اليوم.',
     time: 'الوقت',
     site: 'الموقع',
     date: 'التاريخ',
     sup: 'المشرف'
   },
   hi: {
+    dup: 'पहले से दर्ज',
+    info: 'इस फोन की हाजिरी आज इस साइट पर लग चुकी है.',
     other: 'दूसरी साइट पर दर्ज',
     otherInfo: 'इस फोन की हाजिरी आज नीचे दिखाई गई साइट पर लग चुकी है. दिन में केवल एक हाजिरी मान्य है.',
     time: 'समय',
@@ -26,8 +32,10 @@ const DUP = {
     sup: 'सुपरवाइजर'
   },
   ur: {
+    dup: 'پہلے سے درج',
+    info: 'اس فون کی حاضری آج اس سائٹ پر لگ چکی ہے.',
     other: 'دوسری سائٹ پر درج',
-    otherInfo: 'اس فون کی حاضری آج نیچے دکھائی گئی سائٹ پر لگ چکی ہے۔ ایک دن میں صرف ایک حاضری کی اجازت ہے.',
+    otherInfo: 'اس فون کی حاضری آج نیچے دکھائی گئی سائٹ پر لگ چکی ہے۔ ایک دن میں صرف ایک حاضری کی اجازت ہے۔',
     time: 'وقت',
     site: 'سائٹ',
     date: 'تاریخ',
@@ -58,8 +66,9 @@ var h='';
 if(state==='invalid'){h='<div class="card bad"><div class="ico">⛔</div><h2>'+t().invalid+'</h2></div>'}
 else if(state==='closed'){h='<div class="card"><div class="ico">⏰</div><h2>'+t().closed+'</h2></div>'}
 else if(state==='ok'){h='<div class="card ok"><div class="ico">✅</div><h2>'+t().ok+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+esc(res.time)+'</div></div>'}
-else if(state==='already'){
-h='<div class="card bad"><div class="ico">⚠️</div><h2>'+d().dup+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+d().info+'</div>';
+else if(state==='already'||state==='other_site'){
+var isOther=state==='other_site';
+h='<div class="card bad"><div class="ico">'+(isOther?'⛔':'⚠️')+'</div><h2>'+(isOther?d().other:d().dup)+'</h2><div class="nm">'+esc(res.name)+'</div><div class="sub">'+(isOther?d().otherInfo:d().info)+'</div>';
 h+='<table><tbody>';
 h+='<tr><td>🕐 '+d().time+'</td><td><b>'+esc(res.time||'-')+'</b></td></tr>';
 h+='<tr><td>🏗️ '+d().site+'</td><td><b>'+esc(res.site||info&&info.site||'-')+'</b></td></tr>';
