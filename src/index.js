@@ -1,3 +1,4 @@
+import { pickLang, buildNotice, LANGS } from './i18n.js';
 import { scanPage, supervisorPage, adminPage } from './pages.js';
 import { driverPage } from './driverPage.js';
 import { pickLang, buildNotice } from './i18n.js';
@@ -131,13 +132,13 @@ async function setSetting(e, k, v) {
   ).bind(k, String(v)).run();
 }
 
-async function tgSend(e, chatId, text) {
-  if (!e.TELEGRAM_BOT_TOKEN || !chatId) return;
+async function tgSend(e, chatId, text, extra = {}) {
+  if (!e.TELEGRAM_BOT_TOKEN || !chatId || !text) return;
   try {
     await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text })
+      body: JSON.stringify({ chat_id: chatId, text, ...extra })
     });
   } catch {}
 }
@@ -208,6 +209,57 @@ async function sendScanNotice(e, s, lab, result) {
   const tried = result.status === 'other_site' ? `\n🚫 Tried: ${s.site}` : '';
   await notifyEngineers(e, `${icon} ${lab.name}\n📍 ${result.site || s.site}\n🕐 ${result.time}\n📅 ${s.date}${tried}`);
 }
+
+const SHARE_BTN = { en: '📱 Share my number', ar: '📱 مشاركة رقمي', hi: '📱 मेरा नंबर शेयर करें', ur: '📱 میرا نمبر شیئر کریں' };
+
+async function apiTelegramWebhook(e, req) {
+  if (!e.TG_WEBHOOK_SECRET || req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== e.TG_WEBHOOK_SECRET)
+    return new Response('Forbidden', { status: 403 });
+
+  const u = await body(req);
+  const m = u.message;
+  if (!m || !m.from) return json({ ok: true });
+
+  const chatId = String(m.chat.id);
+  const lang = LANGS.includes(m.from.language_code) ? m.from.language_code : 'en';
+
+  if (m.contact) {
+    if (m.contact.user_id && m.contact.user_id !== m.from.id) {
+      await tgSend(e, chatId, '⚠️ Please share YOUR OWN number using the button.');
+      return json({ ok: true });
+    }
+    const phone = normPhone(m.contact.phone_number);
+
+    const lab = await e.DB.prepare('SELECT * FROM labourers WHERE phone=? AND is_active=1').bind(phone).first();
+    if (lab) {
+      await e.DB.prepare('UPDATE labourers SET telegram_chat_id=NULL WHERE telegram_chat_id=? AND phone!=?').bind(chatId, phone).run();
+      await e.DB.prepare('UPDATE labourers SET telegram_chat_id=? WHERE phone=?').bind(chatId, phone).run();
+      await tgSend(e, chatId, buildNotice('linked', pickLang(lab), { name: lab.name }), { reply_markup: { remove_keyboard: true } });
+      return json({ ok: true });
+    }
+
+    const sup = await e.DB.prepare('SELECT * FROM supervisors WHERE phone=? AND is_active=1').bind(phone).first();
+    if (sup) {
+      await e.DB.prepare('UPDATE supervisors SET telegram_chat_id=NULL WHERE telegram_chat_id=? AND phone!=?').bind(chatId, phone).run();
+      await e.DB.prepare('UPDATE supervisors SET telegram_chat_id=? WHERE phone=?').bind(chatId, phone).run();
+      await tgSend(e, chatId, buildNotice('sup_linked', pickLang(sup), { name: sup.name }), { reply_markup: { remove_keyboard: true } });
+      return json({ ok: true });
+    }
+
+    await tgSend(e, chatId, buildNotice('not_registered', lang, {}));
+    return json({ ok: true });
+  }
+
+  await tgSend(e, chatId, buildNotice('link_prompt', lang, {}), {
+    reply_markup: {
+      keyboard: [[{ text: SHARE_BTN[lang], request_contact: true }]],
+      one_time_keyboard: true,
+      resize_keyboard: true
+    }
+  });
+  return json({ ok: true });
+}
+
 async function apiInfo(e, url) {
   const s = await getSession(e, url.searchParams.get('t'));
   if (!s) return json({ status: 'invalid' });
@@ -1218,6 +1270,7 @@ export default {
 
       if (req.method === 'POST' && p === '/api/scan') return apiScan(e, req);
       if (req.method === 'POST' && p === '/api/register') return apiRegister(e, req);
+      if (req.method === 'POST' && p === '/api/telegram/webhook') return apiTelegramWebhook(e, req);
 
       if (req.method === 'POST' && p === '/api/supervisor/login') return supervisorLogin(e, req);
       if (req.method === 'POST' && p === '/api/supervisor/session') return supervisorSession(e, req);
