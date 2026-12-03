@@ -2,32 +2,32 @@ import { CSS, LANGBAR, T, NATS, UTIL } from './ui.js';
 
 const DUP = {
   en: {
-    dup: 'Already marked',
-    info: 'This phone already has attendance today at this site.',
+    other: 'Already marked at another site',
+    otherInfo: 'This phone already has attendance today at the site below. Only one attendance per day.',
     time: 'Time',
     site: 'Site',
     date: 'Date',
     sup: 'Supervisor'
   },
   ar: {
-    dup: 'مسجل مسبقا',
-    info: 'هذا الهاتف لديه حضور اليوم في هذا الموقع.',
+    other: 'مسجل مسبقاً في موقع آخر',
+    otherInfo: '.هذا الهاتف لديه حضور اليوم في الموقع الموضح أدناه. يسمح بحضور واحد فقط في اليوم',
     time: 'الوقت',
     site: 'الموقع',
     date: 'التاريخ',
     sup: 'المشرف'
   },
   hi: {
-    dup: 'पहले से दर्ज',
-    info: 'इस फोन की हाजिरी आज इस साइट पर लग चुकी है.',
+    other: 'दूसरी साइट पर दर्ज',
+    otherInfo: 'इस फोन की हाजिरी आज नीचे दिखाई गई साइट पर लग चुकी है. दिन में केवल एक हाजिरी मान्य है.',
     time: 'समय',
     site: 'साइट',
     date: 'तारीख',
     sup: 'सुपरवाइजर'
   },
   ur: {
-    dup: 'پہلے سے درج',
-    info: 'اس فون کی حاضری آج اس سائٹ پر لگ چکی ہے.',
+    other: 'دوسری سائٹ پر درج',
+    otherInfo: 'اس فون کی حاضری آج نیچے دکھائی گئی سائٹ پر لگ چکی ہے۔ ایک دن میں صرف ایک حاضری کی اجازت ہے.',
     time: 'وقت',
     site: 'سائٹ',
     date: 'تاریخ',
