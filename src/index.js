@@ -163,8 +163,8 @@ async function markAttendance(e, s, phone, lab) {
 
   if (r.meta.changes === 0) {
     const old = await e.DB.prepare(
-      'SELECT scanned_at,token,supervisor_phone FROM attendance WHERE phone=? AND site=? AND date=?'
-    ).bind(phone, s.site, s.date).first();
+      "SELECT site,scanned_at,token,supervisor_phone FROM attendance WHERE phone=? AND date=? AND status!='denied' ORDER BY scanned_at LIMIT 1"
+    ).bind(phone, s.date).first();
 
     let supPhone = old?.supervisor_phone || s.supervisor_phone || null;
     if (old?.token) {
@@ -174,15 +174,22 @@ async function markAttendance(e, s, phone, lab) {
     const sup = supPhone ? await getSupervisor(e, supPhone) : null;
 
     return {
-      status: 'already',
+      status: old && old.site !== s.site ? 'other_site' : 'already',
       name: lab.name,
       time: kwTime(e, old?.scanned_at ?? now),
-      site: s.site,
+      site: old?.site || s.site,
       date: s.date,
       supervisor: sup?.name || null,
       phone
     };
   }
+
+  return {
+    status: 'ok', name: lab.name, time: kwTime(e, now),
+    site: s.site, date: s.date, pending: lab.confirmed ? 0 : 1, phone
+  };
+}
+}
 
   return {
     status: 'ok',
