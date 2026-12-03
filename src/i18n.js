@@ -65,3 +65,4 @@ export function buildNotice(type, lang, vars) {
   if (lang === 'en') return primary;
   return primary + '\n\n———\n\n' + fill(t.en, vars);
 }
+
