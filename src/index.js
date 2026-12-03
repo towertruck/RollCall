@@ -202,16 +202,14 @@ async function markAttendance(e, s, phone, lab) {
   };
 }
 
-async function sendScanNotice(e, s, lab, time, status) {
+async function sendScanNotice(e, s, lab, result) {
   const sup = s.supervisor_phone ? await getSupervisor(e, s.supervisor_phone) : null;
-  const vars = { site: s.site, time, date: s.date, name: lab.name, sup: sup?.name || '—' };
-  await notifyLabourer(e, lab, 'present', vars);
-  await notifyEngineers(
-    e,
-    `${status === 'already' ? '🔁' : '✅'} ${lab.name}\n📍 ${s.site}\n🕐 ${time}\n📅 ${s.date}`
-  );
+  const vars = { site: result.site || s.site, time: result.time, date: s.date, name: lab.name, sup: sup?.name || '—' };
+  await notifyLabourer(e, lab, result.status === 'other_site' ? 'other_site' : 'present', vars);
+  const icon = result.status === 'other_site' ? '⛔' : result.status === 'already' ? '🔁' : '✅';
+  const tried = result.status === 'other_site' ? `\n🚫 Tried: ${s.site}` : '';
+  await notifyEngineers(e, `${icon} ${lab.name}\n📍 ${result.site || s.site}\n🕐 ${result.time}\n📅 ${s.date}${tried}`);
 }
-
 async function apiInfo(e, url) {
   const s = await getSession(e, url.searchParams.get('t'));
   if (!s) return json({ status: 'invalid' });
@@ -231,7 +229,7 @@ async function apiScan(e, req) {
   if (!lab) return json({ status: 'unknown', phone });
 
   const result = await markAttendance(e, s, phone, lab);
-  e.ctx?.waitUntil?.(sendScanNotice(e, s, lab, result.time, result.status));
+  e.ctx?.waitUntil?.(sendScanNotice(e, s, lab, result));
   return json(result);
 }
 
@@ -265,7 +263,7 @@ async function apiRegister(e, req) {
   }
 
   const result = await markAttendance(e, s, phone, lab);
-  e.ctx?.waitUntil?.(sendScanNotice(e, s, lab, result.time, result.status));
+  e.ctx?.waitUntil?.(sendScanNotice(e, s, lab, result));
   return json(result);
 }
 
