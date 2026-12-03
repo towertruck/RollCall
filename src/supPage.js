@@ -189,3 +189,4 @@ if(tok){setInterval(qrMode,15000)}else{setInterval(function(){if(me&&site){load(
 try{if(navigator.wakeLock){navigator.wakeLock.request('screen')}}catch(e){}
 </script></body></html>`;
 }
+
